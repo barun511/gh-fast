@@ -1,4 +1,4 @@
-use std::io;
+use std::{io, time::Duration};
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::{
@@ -10,51 +10,44 @@ use ratatui::{
 };
 
 #[derive(Debug, Default)]
-pub struct App {
+pub struct Model {
     counter: u8,
     exit: bool,
 }
 
+#[derive(PartialEq)]
+enum Message {
+    Exit,
+}
+
+pub fn view(model: &mut Model, frame: &mut Frame) {
+    let block = Block::bordered().border_set(border::THICK);
+    block.render(frame.area(), frame.buffer_mut());
+}
+
+pub fn handle_event(model: &mut Model) -> std::io::Result<()> {
+    if event::poll(Duration::from_millis(250))?
+        && let Event::Key(key) = event::read()?
+        && key.kind == event::KeyEventKind::Press
+    {
+        model.exit = true;
+    }
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
-    ratatui::run(|terminal| App::default().run(terminal))
-}
+    let mut model = Model {
+        counter: 0,
+        exit: false,
+    };
 
-impl App {
-    pub fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
-        while !self.exit {
-            terminal.draw(|frame| self.draw(frame))?;
-            self.handle_events()?;
-        }
-        Ok(())
+    let mut terminal = ratatui::init();
+
+    while !model.exit {
+        terminal.draw(|f| view(&mut model, f))?;
+        let mut current_msg = handle_event(&mut model);
     }
 
-    fn draw(&self, frame: &mut Frame) {
-        frame.render_widget(self, frame.area());
-    }
-
-    fn handle_events(&mut self) -> io::Result<()> {
-        match event::read()? {
-            Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
-                self.handle_key_event(key_event);
-            }
-            _ => {}
-        };
-        Ok(())
-    }
-
-    fn handle_key_event(&mut self, key_event: KeyEvent) {
-        match key_event.code {
-            KeyCode::Char('q') => {
-                self.exit = true;
-            }
-            _ => {}
-        }
-    }
-}
-
-impl Widget for &App {
-    fn render(self, area: Rect, buf: &mut Buffer) {
-        let block = Block::bordered().border_set(border::THICK);
-        block.render(area, buf);
-    }
+    ratatui::restore();
+    Ok(())
 }
