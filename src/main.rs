@@ -1,19 +1,18 @@
 use std::{io, time::Duration};
 
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
+use crate::{
+    model::{initialize_model::initialize_model, types::Model},
+    widgets::pull_request_table::PullRequestTable,
+};
+use crossterm::event::{self, Event};
 use ratatui::{
-    DefaultTerminal, Frame,
-    buffer::Buffer,
-    layout::Rect,
+    Frame,
     symbols::border,
     widgets::{Block, Widget},
 };
 
-#[derive(Debug, Default)]
-pub struct Model {
-    counter: u8,
-    exit: bool,
-}
+pub mod model;
+pub mod widgets;
 
 #[derive(PartialEq)]
 enum Message {
@@ -22,7 +21,11 @@ enum Message {
 
 pub fn view(model: &mut Model, frame: &mut Frame) {
     let block = Block::bordered().border_set(border::THICK);
-    block.render(frame.area(), frame.buffer_mut());
+
+    let table = PullRequestTable { model };
+
+    frame.render_widget(&block, frame.area());
+    table.render(block.inner(frame.area()), frame.buffer_mut())
 }
 
 pub fn handle_event(model: &mut Model) -> std::io::Result<()> {
@@ -35,12 +38,9 @@ pub fn handle_event(model: &mut Model) -> std::io::Result<()> {
     Ok(())
 }
 
-fn main() -> io::Result<()> {
-    let mut model = Model {
-        counter: 0,
-        exit: false,
-    };
-
+#[tokio::main]
+async fn main() -> io::Result<()> {
+    let mut model = initialize_model().await;
     let mut terminal = ratatui::init();
 
     while !model.exit {
