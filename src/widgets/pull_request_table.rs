@@ -32,7 +32,7 @@ impl Widget for PullRequestTable<'_> {
     }
 }
 
-const SELECTED_STYLE: Style = Style::new().fg(Color::White).bg(Color::DarkGray);
+const SELECTED_STYLE: Style = Style::new().fg(Color::Black).bg(Color::LightBlue);
 
 pub fn render_row(index: usize, pr: &PullRequest, cursor: u32) -> Row<'static> {
     let row = Row::new(vec![maybe_truncated_title(pr.title.clone())]);

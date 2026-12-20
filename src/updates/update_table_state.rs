@@ -13,7 +13,8 @@ pub fn update_table_state(model: &Model, msg: TableStateMessage) -> PullRequestT
             cursor: (table_state.cursor + 1) % (model.loaded_pull_requests.len()) as u32,
         },
         TableStateMessage::CursorUp => PullRequestTableState {
-            cursor: (table_state.cursor - 1) % (model.loaded_pull_requests.len()) as u32,
+            cursor: (table_state.cursor + (model.loaded_pull_requests.len() as u32) - 1)
+                % (model.loaded_pull_requests.len()) as u32,
         },
     }
 }
