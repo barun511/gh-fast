@@ -1,7 +1,6 @@
 use ratatui::{
     layout::Constraint,
     style::{Color, Style},
-    text::Span,
     widgets::{Row, Table, Widget},
 };
 

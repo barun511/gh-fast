@@ -2,6 +2,7 @@ use std::{io, time::Duration};
 
 use crate::{
     model::{initialize_model::initialize_model, types::Model},
+    updates::update::{TopLevelMessage, update},
     widgets::pull_request_table::PullRequestTable,
 };
 use crossterm::event::{self, Event};
@@ -12,12 +13,8 @@ use ratatui::{
 };
 
 pub mod model;
+pub mod updates;
 pub mod widgets;
-
-#[derive(PartialEq)]
-enum Message {
-    Exit,
-}
 
 pub fn view(model: &mut Model, frame: &mut Frame) {
     let block = Block::bordered().border_set(border::THICK);
@@ -33,7 +30,7 @@ pub fn handle_event(model: &mut Model) -> std::io::Result<()> {
         && let Event::Key(key) = event::read()?
         && key.kind == event::KeyEventKind::Press
     {
-        model.exit = true;
+        *model = update(model, TopLevelMessage::Exit);
     }
     Ok(())
 }
