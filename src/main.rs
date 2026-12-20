@@ -57,7 +57,7 @@ async fn main() -> io::Result<()> {
 
     while !model.exit {
         terminal.draw(|f| view(&mut model, f))?;
-        let mut current_msg = handle_event(&mut model);
+        let _ = handle_event(&mut model);
     }
 
     ratatui::restore();

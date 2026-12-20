@@ -9,6 +9,7 @@ pub struct Model {
 
 #[derive(Debug, Default, Clone)]
 pub struct PullRequest {
+    pub title: String,
     pub url: String,
 }
 
