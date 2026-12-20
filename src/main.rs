@@ -2,10 +2,13 @@ use std::{io, time::Duration};
 
 use crate::{
     model::{initialize_model::initialize_model, types::Model},
-    updates::update::{TopLevelMessage, update},
+    updates::{
+        update::{TopLevelMessage, update},
+        update_table_state::TableStateMessage,
+    },
     widgets::pull_request_table::PullRequestTable,
 };
-use crossterm::event::{self, Event};
+use crossterm::event::{self, Event, KeyCode};
 use ratatui::{
     Frame,
     symbols::border,
@@ -30,7 +33,19 @@ pub fn handle_event(model: &mut Model) -> std::io::Result<()> {
         && let Event::Key(key) = event::read()?
         && key.kind == event::KeyEventKind::Press
     {
-        *model = update(model, TopLevelMessage::Exit);
+        if key.code == KeyCode::Char('j') {
+            *model = update(
+                model,
+                TopLevelMessage::TableStateMessage(TableStateMessage::CursorDown),
+            );
+        } else if key.code == KeyCode::Char('k') {
+            *model = update(
+                model,
+                TopLevelMessage::TableStateMessage(TableStateMessage::CursorUp),
+            );
+        } else {
+            *model = update(model, TopLevelMessage::Exit);
+        }
     }
     Ok(())
 }
